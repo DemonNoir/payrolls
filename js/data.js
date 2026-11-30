@@ -1,6 +1,6 @@
 /* ── Export / Import ── */
 var requiredBackupKeys = ['ot_cal','ot_salary','ot_cutoff','ot_bank_adj','salary','housing','diligence','kpi_percent','transport_rate','food_rate','ot_food_rate','night_shift_rate','sick_leave','personal_leave','absent_days','holidays','social_security','tax','other_deduction','payday','cutoff_day','service_award'];
-var payrollBackupKeys = requiredBackupKeys.concat(['diligence_enabled','start_date','calc_mode','shift_schedule']);
+var payrollBackupKeys = requiredBackupKeys.concat(['diligence_enabled','start_date','calc_mode','shift_schedule','weekend_mode','half_welfare_on_leave']);
 
 function isPeriodBackupKey(key){
   return /^(kpi_bonus_pct:|work_days:|pp_|period_settings:)/.test(key);

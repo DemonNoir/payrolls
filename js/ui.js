@@ -153,12 +153,12 @@ function renderCalendar(){
 /* ── Goal Calculator ── */
 function countRemainingDaysBreakdown(fromDate, endDate) {
   var workDays = 0, holidayDays = 0;
-  var shifts = getShiftSchedule(), holidays = getHolidays();
+  var shifts = getShiftSchedule(), holidays = getHolidays(), wm = settings().weekendMode;
   var cur = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate() + 1);
   var end = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
   while (cur <= end) {
     var k = dateKey(cur);
-    if (isScheduledWorkday(k, shifts, holidays)) workDays++;
+    if (isScheduledWorkday(k, shifts, holidays, wm)) workDays++;
     else holidayDays++;
     cur = addDays(cur, 1);
   }

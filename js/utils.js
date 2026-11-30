@@ -65,7 +65,12 @@ function holidayName(k, shifts, holidays){
   if(declared) return declared.name;
   var shift = (shifts || getShiftSchedule())[k];
   if(shift === 'off') return 'วันหยุดตามกะ';
-  if(shift !== 'day' && shift !== 'night' && parseDateKey(k).getDay()===0) return 'วันหยุดประจำสัปดาห์';
+  var dow = parseDateKey(k).getDay();
+  /* อาทิตย์: หยุดประจำสัปดาห์เสมอ */
+  if(shift !== 'day' && shift !== 'night' && dow === 0) return 'วันหยุดประจำสัปดาห์';
+  /* เสาร์: หยุดเมื่อ weekendMode = sat-sun (อ่านจาก localStorage เพื่อไม่ต้องส่ง param) */
+  var wm = getLS('weekend_mode') || 'sat-sun';
+  if(shift !== 'day' && shift !== 'night' && dow === 6 && wm === 'sat-sun') return 'วันหยุดประจำสัปดาห์';
   return '';
 }
 
@@ -73,10 +78,17 @@ function isHolidayKey(k, shifts, holidays){
   return !!holidayName(k, shifts, holidays);
 }
 
-function isScheduledWorkday(k, shifts, holidays){
+/* weekendMode: 'sun' = หยุดแค่อาทิตย์ (default), 'sat-sun' = หยุดเสาร์อาทิตย์
+   ถ้ากะระบุไว้ชัดเจน ('day'/'night'/'off') ให้ใช้กะก่อนเสมอ */
+function isScheduledWorkday(k, shifts, holidays, weekendMode){
   var shift = shifts[k];
   if(shift === 'day' || shift === 'night') return true;
-  return shift !== 'off' && !isHolidayKey(k, shifts, holidays);
+  if(shift === 'off') return false;
+  if(isHolidayKey(k, shifts, holidays)) return false;
+  var dow = parseDateKey(k).getDay();
+  if(dow === 0) return false; // Sunday always off
+  if(dow === 6 && weekendMode === 'sat-sun') return false; // Saturday off when sat-sun mode
+  return true;
 }
 
 function isNightAttendance(entry, shift){
@@ -155,7 +167,9 @@ function getGlobalDefaultSettings() {
     annualLeaveAdj: getNum('annual_leave_adj', null, 0),
     bankAdj: getNum('ot_bank_adj', null, 0),
     startDate: getLS('start_date') || null,
-    calcMode: getLS('calc_mode') || 'realtime'
+    calcMode: getLS('calc_mode') || 'realtime',
+    weekendMode: getLS('weekend_mode') || 'sat-sun',
+    halfWelfareOnLeave: getBool('half_welfare_on_leave', false)
   };
 }
 

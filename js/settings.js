@@ -429,6 +429,7 @@ function openSettings(panel){
   $('setStartDate').value = st.startDate || '';
   $('setCutoff').value = st.cutoff || '';
   $('setPayday').value = st.payday || '';
+  setRad('weekendMode', st.weekendMode || 'sat-sun');
   $('setHousing').value = st.housing || '';
   $('setDiligence').value = st.diligence || '';
   
@@ -445,6 +446,7 @@ function openSettings(panel){
   $('setFood').value = st.food !== undefined ? st.food : '';
   $('setOtFood').value = st.otFood !== undefined ? st.otFood : '';
   $('setNightRate').value = st.nightRate !== undefined ? st.nightRate : '';
+  if ($('setHalfWelfare')) $('setHalfWelfare').checked = !!st.halfWelfareOnLeave;
   
   $('setServiceAward').value = st.serviceAward || '';
   $('setTax').value = st.tax || '';
@@ -482,6 +484,7 @@ function saveSettings(force){
     startDate: sd || null,
     cutoff: getValidDay($('setCutoff').value) || 15,
     payday: getValidDay($('setPayday').value) || 25,
+    weekendMode: radVal('weekendMode') || 'sat-sun',
     housing: num($('setHousing').value),
     diligence: num($('setDiligence').value),
     serviceAward: num($('setServiceAward').value),
@@ -493,6 +496,7 @@ function saveSettings(force){
     food: num($('setFood').value),
     otFood: num($('setOtFood').value),
     nightRate: num($('setNightRate').value),
+    halfWelfareOnLeave: $('setHalfWelfare') ? !!$('setHalfWelfare').checked : false,
     tax: num($('setTax').value),
     other: num($('setOther').value)
   };

@@ -218,7 +218,7 @@ function periodStats(p,kpiBonusPctOverride,calcMode){
     var isEmployed = !dStart || cur >= dStart;
     if (isEmployed && countForRealtime) employedDaysInPeriod++;
     var k=dateKey(cur), hasOt=byDay[k]&&byDay[k].kind==='ot';
-    var isWorkingDay = isScheduledWorkday(k, shifts, holidays);
+    var isWorkingDay = isScheduledWorkday(k, shifts, holidays, st.weekendMode);
     if((isWorkingDay || hasOt) && isEmployed && countForRealtime) autoDays++;
     if(isEmployed && countForRealtime && isNightAttendance(byDay[k], shifts[k])) nightShiftDays++;
     cur=addDays(cur,1);
@@ -234,7 +234,16 @@ function periodStats(p,kpiBonusPctOverride,calcMode){
   });
   /* A scheduled rest day was already excluded from autoDays. */
   var actual=Math.max(0,autoDays-(leaveDays-leaveOnScheduledDaysOff));
-  var welfare={transport:st.transport*actual,food:st.food*actual,otFood:st.otFood*otFoodDays,night:st.nightRate*nightShiftDays};
+  /* ── Half Welfare Rule ──
+     ลาพักร้อน (annual) + สลับหยุด (swap) ได้รับสวัสดิการ 50%
+     ⚠️ เพิ่ม 0.5 * halfWelfareDays กลับคืนใน actual เพื่อให้คูณกับ transport/food ถูกต้อง */
+  var halfWelfareDays = 0;
+  if (st.halfWelfareOnLeave) {
+    var eligibleHalfDays = ppAnnual + ppSwap; // วันลาพักร้อน + สลับหยุด (หน่วย: วัน)
+    halfWelfareDays = Math.min(eligibleHalfDays, leaveDays - leaveOnScheduledDaysOff);
+  }
+  var welfareActual = actual + halfWelfareDays * 0.5;
+  var welfare={transport:st.transport*welfareActual,food:st.food*welfareActual,otFood:st.otFood*otFoodDays,night:st.nightRate*nightShiftDays};
   welfare.total=welfare.transport+welfare.food+welfare.otFood+welfare.night;
 
   /* ── Prorate ── */

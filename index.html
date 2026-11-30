@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="css/style.css?v=177">
+<link rel="stylesheet" href="css/style.css?v=178">
 
 </head>
 <body>
@@ -366,7 +366,7 @@
     <div class="s-nav-card">
       <button type="button" class="s-nav-row" data-settings-target="pay">
         <span class="s-nav-title">เงินเดือนและรอบบิล</span>
-        <span class="s-nav-sub">เงินเดือน · วันตัดรอบ · วันเงินออก</span>
+        <span class="s-nav-sub">เงินเดือน · วันตัดรอบ · วันหยุดสัปดาห์</span>
         <span class="s-nav-chevron">›</span>
       </button>
       <button type="button" class="s-nav-row" data-settings-target="earn">
@@ -418,6 +418,16 @@
       <div class="s-field"><label for="setCutoff">วันตัดรอบ <span class="s-field-hint">(1–31)</span></label><input type="number" id="setCutoff" min="1" max="31" inputmode="numeric"></div>
       <div class="s-field-sep"></div>
       <div class="s-field"><label for="setPayday">วันเงินออก <span class="s-field-hint">(1–31)</span></label><input type="number" id="setPayday" min="1" max="31" inputmode="numeric"></div>
+    </div>
+    <div class="s-group-label">วันหยุดประจำสัปดาห์</div>
+    <div class="s-form-card">
+      <div class="s-field">
+        <label>วันหยุดปกติของโรงงาน</label>
+        <div class="s-seg-choice" role="radiogroup" aria-label="วันหยุดประจำสัปดาห์">
+          <label class="s-seg-opt"><input type="radio" name="weekendMode" value="sat-sun" checked><span>เสาร์ – อาทิตย์</span></label>
+          <label class="s-seg-opt"><input type="radio" name="weekendMode" value="sun"><span>เฉพาะวันอาทิตย์</span></label>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -476,6 +486,14 @@
       <div class="s-field"><label for="setOtFood">ค่าอาหาร OT <span class="s-field-hint">บาท/วัน</span></label><input type="number" id="setOtFood" inputmode="decimal" placeholder="0"></div>
       <div class="s-field-sep"></div>
       <div class="s-field"><label for="setNightRate">ค่ากะดึก <span class="s-field-hint">บาท/วัน</span></label><input type="number" id="setNightRate" inputmode="decimal" placeholder="0"></div>
+      <div class="s-field-sep"></div>
+      <label class="s-toggle-row" for="setHalfWelfare">
+        <span class="s-toggle-text">
+          <strong>สวัสดิการ 50% เมื่อใช้สิทธิ์ลา</strong>
+          <small>ลาพักร้อน / สลับหยุด / ครึ่งวัน รับค่าเดินทาง-อาหารครึ่งเดียว</small>
+        </span>
+        <input type="checkbox" id="setHalfWelfare" class="s-switch">
+      </label>
     </div>
     <div class="s-group-label" id="deductSubhead">รายการหัก — รอบนี้</div>
     <div class="s-form-card">
@@ -905,11 +923,11 @@
 <!-- Tutorial Overlay -->
 <div class="tut-overlay" id="tutorialOverlay"></div>
 
-<script src="js/utils.js?v=46"></script>
-<script src="js/calc.js?v=51"></script>
-<script src="js/ui.js?v=62"></script>
-<script src="js/settings.js?v=47"></script>
-<script src="js/data.js?v=48"></script>
+<script src="js/utils.js?v=47"></script>
+<script src="js/calc.js?v=52"></script>
+<script src="js/ui.js?v=63"></script>
+<script src="js/settings.js?v=48"></script>
+<script src="js/data.js?v=49"></script>
 <script src="js/cloud.js?v=5"></script>
 <script src="js/tutorial.js?v=45"></script>
 <script src="js/payslip.js?v=1"></script>

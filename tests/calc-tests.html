@@ -351,6 +351,37 @@ localStorage.removeItem('shift_schedule');
 setCal({});
 assert('ไม่มีตารางกะยังใช้วันอาทิตย์และวันหยุดบริษัทตามเดิม', periodStats(shiftPeriod).autoDays, 2);
 
+section('วันหยุดประจำสัปดาห์ (เสาร์-อาทิตย์ vs อาทิตย์อย่างเดียว)');
+localStorage.reset(defaultSettings());
+/* 2026-06-20 เป็นวันเสาร์, 2026-06-21 เป็นวันอาทิตย์, 2026-06-22 วันจันทร์ */
+var wkPeriod = {start:new Date(2026, 5, 20), end:new Date(2026, 5, 22)};
+setLS('weekend_mode', 'sat-sun');
+assert('ค่าเริ่มต้น sat-sun: วันเสาร์ถือเป็นวันหยุดประจำสัปดาห์', isHolidayKey('2026-06-20'), true);
+assert('sat-sun: 20-22 มิ.ย. นับวันทำงานแค่ 1 วัน (จันทร์)', periodStats(wkPeriod).autoDays, 1);
+setLS('weekend_mode', 'sun');
+assert('โหมด sun: วันเสาร์เป็นวันทำงานปกติ', isHolidayKey('2026-06-20'), false);
+assert('sun: 20-22 มิ.ย. นับวันทำงาน 2 วัน (เสาร์ + จันทร์)', periodStats(wkPeriod).autoDays, 2);
+setCal({'2026-06-20':{kind:'ot', rates:[{hours:2, multiplier:1, payType:'money'}]}});
+setLS('weekend_mode', 'sat-sun');
+assert('sat-sun: วันเสาร์ที่ทำ OT ยังได้รับสวัสดิการค่าเดินทาง', periodStats(wkPeriod).welfare.transport, 100);
+
+section('สวัสดิการ 50% เมื่อใช้ลาพักร้อน / สลับหยุด / ครึ่งวัน');
+localStorage.reset(defaultSettings());
+/* 2026-06-22 (จ.) - 2026-06-23 (อ.) = 2 วันทำงาน, transport=50, food=40 */
+var hwPeriod = {start:new Date(2026, 5, 22), end:new Date(2026, 5, 23)};
+setCal({'2026-06-22':{kind:'use', leaveType:'annual', hours:8}});
+setBool('half_welfare_on_leave', false);
+var hwOff = periodStats(hwPeriod);
+assert('ปิดสวัสดิการ 50%: ลาพักร้อน 1 วัน ได้สวัสดิการเฉพาะวันที่มาทำงาน (50)', hwOff.welfare.transport, 50);
+setBool('half_welfare_on_leave', true);
+var hwOn = periodStats(hwPeriod);
+assert('เปิดสวัสดิการ 50%: ลาพักร้อน 1 วัน ได้ค่าเดินทาง 1 + 0.5 วัน = 75', hwOn.welfare.transport, 75);
+assert('เปิดสวัสดิการ 50%: ลาพักร้อน 1 วัน ได้ค่าอาหาร 1 + 0.5 วัน = 60', hwOn.welfare.food, 60);
+setCal({'2026-06-22':{kind:'use', leaveType:'swap', hours:8}});
+assert('เปิดสวัสดิการ 50%: สลับหยุด 1 วัน ได้ค่าเดินทาง 75', periodStats(hwPeriod).welfare.transport, 75);
+setCal({'2026-06-22':{kind:'use', leaveType:'sick', hours:8}});
+assert('เปิดสวัสดิการ 50%: ลาป่วยยังหักสวัสดิการเต็ม (50)', periodStats(hwPeriod).welfare.transport, 50);
+
 /* ═══════════════════════════════════════════════════════════
  * สรุปผล
  * ═══════════════════════════════════════════════════════════ */
