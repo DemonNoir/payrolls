@@ -351,19 +351,27 @@ localStorage.removeItem('shift_schedule');
 setCal({});
 assert('ไม่มีตารางกะยังใช้วันอาทิตย์และวันหยุดบริษัทตามเดิม', periodStats(shiftPeriod).autoDays, 2);
 
-section('วันหยุดประจำสัปดาห์ (เสาร์-อาทิตย์ vs อาทิตย์อย่างเดียว)');
+section('วันหยุดประจำสัปดาห์ (auto 16 ธ.ค. 2026 vs sat-sun vs sun)');
 localStorage.reset(defaultSettings());
-/* 2026-06-20 เป็นวันเสาร์, 2026-06-21 เป็นวันอาทิตย์, 2026-06-22 วันจันทร์ */
-var wkPeriod = {start:new Date(2026, 5, 20), end:new Date(2026, 5, 22)};
-setLS('weekend_mode', 'sat-sun');
-assert('ค่าเริ่มต้น sat-sun: วันเสาร์ถือเป็นวันหยุดประจำสัปดาห์', isHolidayKey('2026-06-20'), true);
-assert('sat-sun: 20-22 มิ.ย. นับวันทำงานแค่ 1 วัน (จันทร์)', periodStats(wkPeriod).autoDays, 1);
+/* ก่อน 16 ธ.ค. 2026: 2026-06-20 (เสาร์), 2026-06-21 (อาทิตย์), 2026-06-22 (จันทร์) */
+var wkBefore = {start:new Date(2026, 5, 20), end:new Date(2026, 5, 22)};
+/* หลัง 16 ธ.ค. 2026: 2026-12-19 (เสาร์), 2026-12-20 (อาทิตย์), 2026-12-21 (จันทร์) */
+var wkAfter = {start:new Date(2026, 11, 19), end:new Date(2026, 11, 21)};
+
+setLS('weekend_mode', 'auto');
+assert('auto ก่อน 16 ธ.ค. 2026: วันเสาร์ 20 มิ.ย. ยังเป็นวันทำงาน', isHolidayKey('2026-06-20'), false);
+assert('auto ก่อน 16 ธ.ค. 2026: นับวันทำงาน 2 วัน (เสาร์ + จันทร์)', periodStats(wkBefore).autoDays, 2);
+assert('auto ตั้งแต่ 16 ธ.ค. 2026: วันเสาร์ 19 ธ.ค. เป็นวันหยุดประจำสัปดาห์', isHolidayKey('2026-12-19'), true);
+assert('auto ตั้งแต่ 16 ธ.ค. 2026: นับวันทำงานแค่ 1 วัน (จันทร์)', periodStats(wkAfter).autoDays, 1);
+
 setLS('weekend_mode', 'sun');
-assert('โหมด sun: วันเสาร์เป็นวันทำงานปกติ', isHolidayKey('2026-06-20'), false);
-assert('sun: 20-22 มิ.ย. นับวันทำงาน 2 วัน (เสาร์ + จันทร์)', periodStats(wkPeriod).autoDays, 2);
-setCal({'2026-06-20':{kind:'ot', rates:[{hours:2, multiplier:1, payType:'money'}]}});
+assert('โหมด sun หลัง 16 ธ.ค.: วันเสาร์ 19 ธ.ค. ยังเป็นวันทำงานปกติ', isHolidayKey('2026-12-19'), false);
+assert('โหมด sun หลัง 16 ธ.ค.: นับวันทำงาน 2 วัน (เสาร์ + จันทร์)', periodStats(wkAfter).autoDays, 2);
+
 setLS('weekend_mode', 'sat-sun');
-assert('sat-sun: วันเสาร์ที่ทำ OT ยังได้รับสวัสดิการค่าเดินทาง', periodStats(wkPeriod).welfare.transport, 100);
+assert('โหมด sat-sun ก่อน 16 ธ.ค.: วันเสาร์ 20 มิ.ย. เป็นวันหยุด', isHolidayKey('2026-06-20'), true);
+setCal({'2026-06-20':{kind:'ot', rates:[{hours:2, multiplier:1, payType:'money'}]}});
+assert('sat-sun: วันเสาร์ที่ทำ OT ยังได้รับสวัสดิการค่าเดินทาง', periodStats(wkBefore).welfare.transport, 100);
 
 section('สวัสดิการ 50% เมื่อใช้ลาพักร้อน / สลับหยุด / ครึ่งวัน');
 localStorage.reset(defaultSettings());

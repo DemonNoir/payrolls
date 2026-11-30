@@ -1060,6 +1060,15 @@ canvas{width:100%;display:block}
   border-radius: 10px;
   background: var(--bg);
 }
+.s-seg-choice--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.s-field-note {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 2px;
+}
 .s-seg-opt {
   position: relative;
   display: flex !important;

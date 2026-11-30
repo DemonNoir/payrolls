@@ -60,6 +60,14 @@ function getShiftSchedule(){
   } catch(e) { return {}; }
 }
 
+var SAT_SUN_EFFECTIVE_DATE = '2026-12-16';
+
+function getEffectiveWeekendMode(k, weekendMode){
+  var wm = weekendMode !== undefined ? weekendMode : (getLS('weekend_mode') || 'auto');
+  if(wm === 'sun' || wm === 'sat-sun') return wm;
+  return (k && k >= SAT_SUN_EFFECTIVE_DATE) ? 'sat-sun' : 'sun';
+}
+
 function holidayName(k, shifts, holidays){
   var declared = (holidays || getHolidays()).find(function(h){return h.date===k});
   if(declared) return declared.name;
@@ -68,9 +76,8 @@ function holidayName(k, shifts, holidays){
   var dow = parseDateKey(k).getDay();
   /* อาทิตย์: หยุดประจำสัปดาห์เสมอ */
   if(shift !== 'day' && shift !== 'night' && dow === 0) return 'วันหยุดประจำสัปดาห์';
-  /* เสาร์: หยุดเมื่อ weekendMode = sat-sun (อ่านจาก localStorage เพื่อไม่ต้องส่ง param) */
-  var wm = getLS('weekend_mode') || 'sat-sun';
-  if(shift !== 'day' && shift !== 'night' && dow === 6 && wm === 'sat-sun') return 'วันหยุดประจำสัปดาห์';
+  /* เสาร์: หยุดเมื่อโหมดมีผลเป็น sat-sun (auto จะเริ่มตั้งแต่ 2026-12-16 เป็นต้นไป) */
+  if(shift !== 'day' && shift !== 'night' && dow === 6 && getEffectiveWeekendMode(k) === 'sat-sun') return 'วันหยุดประจำสัปดาห์';
   return '';
 }
 
@@ -78,7 +85,8 @@ function isHolidayKey(k, shifts, holidays){
   return !!holidayName(k, shifts, holidays);
 }
 
-/* weekendMode: 'sun' = หยุดแค่อาทิตย์ (default), 'sat-sun' = หยุดเสาร์อาทิตย์
+/* weekendMode: 'auto' = หยุดอาทิตย์ และเปลี่ยนเป็นเสาร์-อาทิตย์ตั้งแต่ 2026-12-16 (default)
+   'sun' = หยุดแค่อาทิตย์, 'sat-sun' = หยุดเสาร์อาทิตย์ทุกวัน
    ถ้ากะระบุไว้ชัดเจน ('day'/'night'/'off') ให้ใช้กะก่อนเสมอ */
 function isScheduledWorkday(k, shifts, holidays, weekendMode){
   var shift = shifts[k];
@@ -87,7 +95,7 @@ function isScheduledWorkday(k, shifts, holidays, weekendMode){
   if(isHolidayKey(k, shifts, holidays)) return false;
   var dow = parseDateKey(k).getDay();
   if(dow === 0) return false; // Sunday always off
-  if(dow === 6 && weekendMode === 'sat-sun') return false; // Saturday off when sat-sun mode
+  if(dow === 6 && getEffectiveWeekendMode(k, weekendMode) === 'sat-sun') return false;
   return true;
 }
 
@@ -168,7 +176,7 @@ function getGlobalDefaultSettings() {
     bankAdj: getNum('ot_bank_adj', null, 0),
     startDate: getLS('start_date') || null,
     calcMode: getLS('calc_mode') || 'realtime',
-    weekendMode: getLS('weekend_mode') || 'sat-sun',
+    weekendMode: getLS('weekend_mode') || 'auto',
     halfWelfareOnLeave: getBool('half_welfare_on_leave', false)
   };
 }
@@ -232,6 +240,8 @@ function getEffectiveSettings(periodRef) {
   base.annualLeaveAdj = getNum('annual_leave_adj', null, 0);
   base.bankAdj = getNum('ot_bank_adj', null, 0);
   base.startDate = getLS('start_date') || null;
+  base.weekendMode = getLS('weekend_mode') || 'auto';
+  base.halfWelfareOnLeave = getBool('half_welfare_on_leave', false);
   
   // Legacy per-period overrides fallback (for pp_* and kpi_bonus_pct)
   var label = (typeof periodLabel === 'function' && periodRef && periodRef.start) ? periodLabel(periodRef) : null;

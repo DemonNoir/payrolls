@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="css/style.css?v=178">
+<link rel="stylesheet" href="css/style.css?v=179">
 
 </head>
 <body>
@@ -423,10 +423,12 @@
     <div class="s-form-card">
       <div class="s-field">
         <label>วันหยุดปกติของโรงงาน</label>
-        <div class="s-seg-choice" role="radiogroup" aria-label="วันหยุดประจำสัปดาห์">
-          <label class="s-seg-opt"><input type="radio" name="weekendMode" value="sat-sun" checked><span>เสาร์ – อาทิตย์</span></label>
-          <label class="s-seg-opt"><input type="radio" name="weekendMode" value="sun"><span>เฉพาะวันอาทิตย์</span></label>
+        <div class="s-seg-choice s-seg-choice--3" role="radiogroup" aria-label="วันหยุดประจำสัปดาห์">
+          <label class="s-seg-opt"><input type="radio" name="weekendMode" value="auto" checked><span>ตามโรงงาน</span></label>
+          <label class="s-seg-opt"><input type="radio" name="weekendMode" value="sat-sun"><span>เสาร์–อาทิตย์</span></label>
+          <label class="s-seg-opt"><input type="radio" name="weekendMode" value="sun"><span>เฉพาะอาทิตย์</span></label>
         </div>
+        <span class="s-field-note">ตามโรงงาน: หยุดเฉพาะอาทิตย์ และเปลี่ยนเป็นเสาร์–อาทิตย์อัตโนมัติตั้งแต่ 16 ธ.ค. 69</span>
       </div>
     </div>
   </section>
@@ -923,10 +925,10 @@
 <!-- Tutorial Overlay -->
 <div class="tut-overlay" id="tutorialOverlay"></div>
 
-<script src="js/utils.js?v=47"></script>
+<script src="js/utils.js?v=48"></script>
 <script src="js/calc.js?v=52"></script>
 <script src="js/ui.js?v=63"></script>
-<script src="js/settings.js?v=48"></script>
+<script src="js/settings.js?v=49"></script>
 <script src="js/data.js?v=49"></script>
 <script src="js/cloud.js?v=5"></script>
 <script src="js/tutorial.js?v=45"></script>

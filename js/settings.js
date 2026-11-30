@@ -429,7 +429,7 @@ function openSettings(panel){
   $('setStartDate').value = st.startDate || '';
   $('setCutoff').value = st.cutoff || '';
   $('setPayday').value = st.payday || '';
-  setRad('weekendMode', st.weekendMode || 'sat-sun');
+  setRad('weekendMode', st.weekendMode || 'auto');
   $('setHousing').value = st.housing || '';
   $('setDiligence').value = st.diligence || '';
   
@@ -484,7 +484,7 @@ function saveSettings(force){
     startDate: sd || null,
     cutoff: getValidDay($('setCutoff').value) || 15,
     payday: getValidDay($('setPayday').value) || 25,
-    weekendMode: radVal('weekendMode') || 'sat-sun',
+    weekendMode: radVal('weekendMode') || 'auto',
     housing: num($('setHousing').value),
     diligence: num($('setDiligence').value),
     serviceAward: num($('setServiceAward').value),

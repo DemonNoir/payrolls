@@ -2,15 +2,15 @@
    - ทดสอบบนเครื่อง (localhost/file://) → ไม่ต้องเปลี่ยนก็ได้
    - อัปโหลดขึ้น production (GitHub Pages) → ต้องเปลี่ยนทุกครั้ง!
    - เปลี่ยน = เพิ่มตัวเลขทีละ 1 จากเวอร์ชันปัจจุบัน */
-const CACHE='ot-v101';
+const CACHE='ot-v102';
 const FILES = [
   './',
   './index.html',
-  './css/style.css?v=178',
-  './js/utils.js?v=47',
+  './css/style.css?v=179',
+  './js/utils.js?v=48',
   './js/calc.js?v=52',
   './js/ui.js?v=63',
-  './js/settings.js?v=48',
+  './js/settings.js?v=49',
   './js/data.js?v=49',
   './js/cloud.js?v=5',
   './js/tutorial.js?v=45',
