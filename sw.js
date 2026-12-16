@@ -2,7 +2,7 @@
    - ทดสอบบนเครื่อง (localhost/file://) → ไม่ต้องเปลี่ยนก็ได้
    - อัปโหลดขึ้น production (GitHub Pages) → ต้องเปลี่ยนทุกครั้ง!
    - เปลี่ยน = เพิ่มตัวเลขทีละ 1 จากเวอร์ชันปัจจุบัน */
-const CACHE='ot-v102';
+const CACHE='ot-v103';
 const FILES = [
   './',
   './index.html',
@@ -15,7 +15,7 @@ const FILES = [
   './js/cloud.js?v=5',
   './js/tutorial.js?v=45',
   './js/payslip.js?v=1',
-  './js/app.js?v=54',
+  './js/app.js?v=55',
   './js/docs.js?v=44',
   './manifest.json',
   './icons/icon-192.png',
