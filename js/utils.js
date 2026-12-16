@@ -60,7 +60,7 @@ function getShiftSchedule(){
   } catch(e) { return {}; }
 }
 
-var SAT_SUN_EFFECTIVE_DATE = '2026-12-16';
+var SAT_SUN_EFFECTIVE_DATE = '2026-12-26';
 
 function getEffectiveWeekendMode(k, weekendMode){
   var wm = weekendMode !== undefined ? weekendMode : (getLS('weekend_mode') || 'auto');
