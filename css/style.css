@@ -393,6 +393,12 @@ body{display:flex;justify-content:center;padding:14px 8px;min-height:100vh;trans
   backdrop-filter:blur(8px) saturate(160%);
   -webkit-backdrop-filter:blur(8px) saturate(160%);
 }
+.cell.combined{gap:1px;padding:2px 1px}
+.cell.combined .num{font-size:10px;line-height:1}
+.cell .badge.combined-badge{
+  font-size:8px;padding:1px 3px;margin-top:1px;line-height:1.15;
+  max-width:96%;overflow:hidden;text-overflow:ellipsis;
+}
 .cell .badge.leave{background:rgba(59,111,209,0.75)} /* blue tint */
 .cell .badge.use{background:rgba(122,79,199,0.75)}   /* purple tint */
 /* 1x rate: subtle white-cream rim — visible on all badge colors */
@@ -1212,7 +1218,11 @@ canvas{width:100%;display:block}
 .check:active{transform:scale(0.96)}
 .check input{width:auto;padding:0;border:none}
 .check input:focus{box-shadow:none}
-.preview{text-align:center;font-weight:900;color:var(--orange);margin:8px 0 14px;height:40px;font-size:14px;line-height:40px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.preview{text-align:center;font-weight:900;color:var(--orange);margin:8px 0 14px;min-height:40px;font-size:13.5px;line-height:1.5;padding:6px 4px;white-space:pre-line;word-break:break-word}
+.use-hours-row{display:flex;gap:8px;align-items:stretch}
+.use-hours-row input{flex:1;min-width:0}
+.half-day-btn{flex:0 0 auto;padding:0 14px;white-space:nowrap;font-size:12px}
+#useFields:not(.hide) ~ #otFields:not(.hide){margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .actions{display:flex;gap:8px;margin-top:10px}
 .btn{
   flex:1;border:0;border-radius:12px;padding:12px 8px;font-size:13px;

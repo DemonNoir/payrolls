@@ -351,22 +351,22 @@ localStorage.removeItem('shift_schedule');
 setCal({});
 assert('ไม่มีตารางกะยังใช้วันอาทิตย์และวันหยุดบริษัทตามเดิม', periodStats(shiftPeriod).autoDays, 2);
 
-section('วันหยุดประจำสัปดาห์ (auto 16 ธ.ค. 2026 vs sat-sun vs sun)');
+section('วันหยุดประจำสัปดาห์ (auto 26 ธ.ค. 2026 vs sat-sun vs sun)');
 localStorage.reset(defaultSettings());
-/* ก่อน 16 ธ.ค. 2026: 2026-06-20 (เสาร์), 2026-06-21 (อาทิตย์), 2026-06-22 (จันทร์) */
+/* ก่อน 26 ธ.ค. 2026: 2026-06-20 (เสาร์), 2026-06-21 (อาทิตย์), 2026-06-22 (จันทร์) */
 var wkBefore = {start:new Date(2026, 5, 20), end:new Date(2026, 5, 22)};
-/* หลัง 16 ธ.ค. 2026: 2026-12-19 (เสาร์), 2026-12-20 (อาทิตย์), 2026-12-21 (จันทร์) */
-var wkAfter = {start:new Date(2026, 11, 19), end:new Date(2026, 11, 21)};
+/* หลัง 26 ธ.ค. 2026: 2026-12-26 (เสาร์), 2026-12-27 (อาทิตย์), 2026-12-28 (จันทร์) */
+var wkAfter = {start:new Date(2026, 11, 26), end:new Date(2026, 11, 28)};
 
 setLS('weekend_mode', 'auto');
-assert('auto ก่อน 16 ธ.ค. 2026: วันเสาร์ 20 มิ.ย. ยังเป็นวันทำงาน', isHolidayKey('2026-06-20'), false);
-assert('auto ก่อน 16 ธ.ค. 2026: นับวันทำงาน 2 วัน (เสาร์ + จันทร์)', periodStats(wkBefore).autoDays, 2);
-assert('auto ตั้งแต่ 16 ธ.ค. 2026: วันเสาร์ 19 ธ.ค. เป็นวันหยุดประจำสัปดาห์', isHolidayKey('2026-12-19'), true);
-assert('auto ตั้งแต่ 16 ธ.ค. 2026: นับวันทำงานแค่ 1 วัน (จันทร์)', periodStats(wkAfter).autoDays, 1);
+assert('auto ก่อน 26 ธ.ค. 2026: วันเสาร์ 20 มิ.ย. ยังเป็นวันทำงาน', isHolidayKey('2026-06-20'), false);
+assert('auto ก่อน 26 ธ.ค. 2026: นับวันทำงาน 2 วัน (เสาร์ + จันทร์)', periodStats(wkBefore).autoDays, 2);
+assert('auto ตั้งแต่ 26 ธ.ค. 2026: วันเสาร์ 26 ธ.ค. เป็นวันหยุดประจำสัปดาห์', isHolidayKey('2026-12-26'), true);
+assert('auto ตั้งแต่ 26 ธ.ค. 2026: นับวันทำงานแค่ 1 วัน (จันทร์)', periodStats(wkAfter).autoDays, 1);
 
 setLS('weekend_mode', 'sun');
-assert('โหมด sun หลัง 16 ธ.ค.: วันเสาร์ 19 ธ.ค. ยังเป็นวันทำงานปกติ', isHolidayKey('2026-12-19'), false);
-assert('โหมด sun หลัง 16 ธ.ค.: นับวันทำงาน 2 วัน (เสาร์ + จันทร์)', periodStats(wkAfter).autoDays, 2);
+assert('โหมด sun หลัง 26 ธ.ค.: วันเสาร์ 26 ธ.ค. ยังเป็นวันทำงานปกติ', isHolidayKey('2026-12-26'), false);
+assert('โหมด sun หลัง 26 ธ.ค.: นับวันทำงาน 2 วัน (เสาร์ + จันทร์)', periodStats(wkAfter).autoDays, 2);
 
 setLS('weekend_mode', 'sat-sun');
 assert('โหมด sat-sun ก่อน 16 ธ.ค.: วันเสาร์ 20 มิ.ย. เป็นวันหยุด', isHolidayKey('2026-06-20'), true);
@@ -389,6 +389,39 @@ setCal({'2026-06-22':{kind:'use', leaveType:'swap', hours:8}});
 assert('เปิดสวัสดิการ 50%: สลับหยุด 1 วัน ได้ค่าเดินทาง 75', periodStats(hwPeriod).welfare.transport, 75);
 setCal({'2026-06-22':{kind:'use', leaveType:'sick', hours:8}});
 assert('เปิดสวัสดิการ 50%: ลาป่วยยังหักสวัสดิการเต็ม (50)', periodStats(hwPeriod).welfare.transport, 50);
+
+section('ลาครึ่งวัน + ทำ OT ในวันเดียวกัน');
+localStorage.reset(defaultSettings());
+/* 2026-06-22 (จันทร์) = วันทำงานปกติ, transport=50, food=40, otFood=50, salary=12000, diligence=1000 */
+var comboPeriod = {start:new Date(2026, 5, 22), end:new Date(2026, 5, 22)};
+setBool('half_welfare_on_leave', false);
+setCal({'2026-06-22':{kind:'ot', rates:[{hours:2, multiplier:1.5, payType:'money'}], isNight:false, leave:{leaveType:'sick', hours:4}}});
+var comboSick = periodStats(comboPeriod);
+assert('ลาป่วยครึ่งวัน + OT 2 ชม.: นับชั่วโมง OT = 2', comboSick.otHours, 2);
+assert('ลาป่วยครึ่งวัน + OT 2 ชม.: ได้ค่าอาหาร OT = 50', comboSick.welfare.otFood, 50);
+assert('ลาป่วยครึ่งวัน + OT 2 ชม.: ค่าเดินทางครึ่งหนึ่ง = 25', comboSick.welfare.transport, 25);
+assert('ลาป่วยครึ่งวัน + OT 2 ชม.: ค่าอาหารครึ่งหนึ่ง = 20', comboSick.welfare.food, 20);
+assert('ลาป่วยครึ่งวัน + OT 2 ชม.: หักเบี้ยขยัน = 0', comboSick.diligence, 0);
+assert('ลาป่วยครึ่งวัน + OT 2 ชม.: นับวันลา 0.5 วัน', comboSick.leaveDays, 0.5);
+
+setCal({'2026-06-22':{kind:'ot', rates:[{hours:2, multiplier:1.5, payType:'money'}], isNight:true, leave:{leaveType:'personal_unpaid', hours:4}}});
+var comboUnpaid = periodStats(comboPeriod);
+assert('ลากิจไม่รับค่าจ้างครึ่งวัน + OT 2 ชม. กะดึก: ค่าเดินทางครึ่งหนึ่ง = 25', comboUnpaid.welfare.transport, 25);
+assert('ลากิจไม่รับค่าจ้างครึ่งวัน + OT 2 ชม. กะดึก: ได้ค่ากะดึก = 50', comboUnpaid.welfare.night, 50);
+assert('ลากิจไม่รับค่าจ้างครึ่งวัน + OT 2 ชม.: หักเงินเดือน 0.5 วัน (200) เหลือ 11800', comboUnpaid.proratedSalary, 11800);
+
+setCal({'2026-06-22':{kind:'ot', rates:[{hours:2, multiplier:1.5, payType:'money'}], isNight:false, leave:{leaveType:'annual', hours:4}}});
+var comboAnnualOff = periodStats(comboPeriod);
+assert('ลาพักร้อนครึ่งวัน + OT 2 ชม. (ปิด 50%): ค่าเดินทาง = 25', comboAnnualOff.welfare.transport, 25);
+assert('ลาพักร้อนครึ่งวัน + OT 2 ชม.: ไม่หักเบี้ยขยัน = 1000', comboAnnualOff.diligence, 1000);
+setBool('half_welfare_on_leave', true);
+var comboAnnualOn = periodStats(comboPeriod);
+assert('ลาพักร้อนครึ่งวัน + OT 2 ชม. (เปิด 50%): ค่าเดินทาง = 37.5 (0.5 + 0.25)', comboAnnualOn.welfare.transport, 37.5);
+assert('ลาพักร้อนครึ่งวัน + OT 2 ชม. (เปิด 50%): ค่าอาหาร = 30 (0.5 + 0.25)', comboAnnualOn.welfare.food, 30);
+
+setLS('ot_bank_adj', '10');
+setCal({'2026-06-22':{kind:'ot', rates:[{hours:2, multiplier:1.5, payType:'leave', credit:2}], isNight:false, leave:{leaveType:'swap', hours:4}}});
+assert('สลับหยุดครึ่งวัน (4 ชม.) + OT สะสม 2 ชม.: คงเหลือสลับหยุด = 8 ชม.', getBanks().swap, 8);
 
 /* ═══════════════════════════════════════════════════════════
  * สรุปผล

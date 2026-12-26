@@ -20,6 +20,7 @@ function openEntry(k, comparisonRow, comparisonPeriod){
   var en=getCal()[k], kind=en?en.kind:'ot';
   /* backward compat: old kind='leave' → treat as kind='use' */
   if(kind==='leave') kind='use';
+  if(en && en.kind==='ot' && en.leave && num(en.leave.hours)>0) kind='both';
   setRad('entryKind',kind);toggleEntryFields();
   $('entryNight').checked = isNightAttendance(en, getShiftSchedule()[k]);
   fillEntryRates(en);
@@ -37,12 +38,13 @@ function openEntry(k, comparisonRow, comparisonPeriod){
        });
 
   /* populate use/leave fields */
-  if(en&&en.kind==='use'){
-    $('leaveType').value=en.leaveType||'annual';
-    $('useHours').value=en.hours||'';
-  }else if(en&&en.kind==='leave'){
-    $('leaveType').value=en.leaveType||'sick';
-    $('useHours').value=(num(en.days)||1)*8;
+  var lv = getEntryLeave(en);
+  if(lv && lv.isLegacyDays){
+    $('leaveType').value=lv.leaveType||'sick';
+    $('useHours').value=lv.hours*8;
+  }else if(lv){
+    $('leaveType').value=lv.leaveType||'annual';
+    $('useHours').value=lv.hours||'';
   }else{
     $('leaveType').value='annual';
     $('useHours').value='';
@@ -216,71 +218,70 @@ if ($('addBatchRateBtn')) {
 
 function toggleEntryFields(){
   var kind=radVal('entryKind');
-  $('otFields').classList.toggle('hide',kind!=='ot');
-  $('useFields').classList.toggle('hide',kind!=='use');
-  if($('nightShiftGroup')) $('nightShiftGroup').style.display=(kind==='ot')?'block':'none';
+  $('otFields').classList.toggle('hide',kind==='use');
+  $('useFields').classList.toggle('hide',kind==='ot');
+  if($('nightShiftGroup')) $('nightShiftGroup').style.display=(kind!=='use')?'block':'none';
+}
+
+function formatOtPreviewText(){
+  var kpiBonusPct=num(settings(entryPeriod).kpiBonusValue);
+  var rate=getHourlyRate(kpiBonusPct,entryPeriod);
+  var totalMoney = 0;
+  var totalLeave = 0;
+  var desc = [];
+  var ratesDesc = [];
+
+  var rows = document.querySelectorAll('#rateRowsContainer .rate-row');
+  rows.forEach(function(row) {
+     var idx = row.getAttribute('data-rate-index');
+     var h = rateHoursFromRow(row,readRateTiming(row));
+     var mInput = document.querySelector('input[name="multiplier_'+idx+'"]:checked');
+     var ptInput = document.querySelector('input[name="payType_'+idx+'"]:checked');
+     if(!mInput || !ptInput) return;
+     var m = num(mInput.value);
+     var pt = ptInput.value;
+
+     if (h > 0) {
+       if (pt === 'money') {
+          var effectiveRate = rate * m;
+          totalMoney += effectiveRate * h;
+          desc.push(hours(h) + 'ชม.×' + m + 'x');
+       } else {
+          totalLeave += h;
+       }
+     } else {
+       if (pt === 'money') {
+          ratesDesc.push(m + 'x = ' + money(rate * m) + '/ชม.');
+       }
+     }
+  });
+
+  var txts = [];
+  if (totalMoney > 0) txts.push('= ' + money(totalMoney) + (desc.length ? ' (' + desc.join(', ') + ')' : ''));
+  if (totalLeave > 0) txts.push('= ' + hours(totalLeave) + ' ชม. สะสม');
+  if (txts.length === 0) return '= 0.00' + (ratesDesc.length ? ' (' + ratesDesc.join(', ') + ')' : '');
+  return txts.join(' และ ');
+}
+
+function formatLeavePreviewText(){
+  var lt=$('leaveType').value;
+  var types = typeof getLeaveTypes === 'function' ? getLeaveTypes() : [];
+  var tConf = types.find(function(x){ return x.id===lt; });
+  var uh=num($('useHours').value)||0;
+  var timeStr = uh + ((tConf && tConf.unit === 'days') ? ' วัน' : ' ชม.');
+  var name = tConf ? tConf.name_th : 'ใช้สิทธิ';
+  var noDiligence = tConf ? !tConf.docks_diligence : false;
+  return name + ' ' + timeStr + (noDiligence ? ' (ไม่หักเบี้ยขยัน)' : ' (หักเบี้ยขยัน)');
 }
 
 function previewEntry(){
   var kind=radVal('entryKind');
   if(kind==='ot'){
-    var kpiBonusPct=num(settings(entryPeriod).kpiBonusValue);
-    var rate=getHourlyRate(kpiBonusPct,entryPeriod);
-    
-    var totalMoney = 0;
-    var totalLeave = 0;
-    var desc = [];
-    var ratesDesc = [];
-    
-    var rows = document.querySelectorAll('#rateRowsContainer .rate-row');
-    rows.forEach(function(row) {
-       var idx = row.getAttribute('data-rate-index');
-       var h = rateHoursFromRow(row,readRateTiming(row));
-       var mInput = document.querySelector('input[name="multiplier_'+idx+'"]:checked');
-       var ptInput = document.querySelector('input[name="payType_'+idx+'"]:checked');
-       if(!mInput || !ptInput) return;
-       var m = num(mInput.value);
-       var pt = ptInput.value;
-       
-       if (h > 0) {
-         if (pt === 'money') {
-            var effectiveRate = rate * m;
-            totalMoney += effectiveRate * h;
-            desc.push(hours(h) + 'ชม.×' + m + 'x');
-         } else {
-            totalLeave += h;
-         }
-       } else {
-         if (pt === 'money') {
-            ratesDesc.push(m + 'x = ' + money(rate * m) + '/ชม.');
-         }
-       }
-    });
-    
-    var txts = [];
-    if (totalMoney > 0) txts.push('= ' + money(totalMoney) + (desc.length ? ' (' + desc.join(', ') + ')' : ''));
-    if (totalLeave > 0) txts.push('= ' + hours(totalLeave) + ' ชม. สะสม');
-    
-    if (txts.length === 0) {
-       $('entryPreview').innerText = '= 0.00' + (ratesDesc.length ? ' (' + ratesDesc.join(', ') + ')' : '');
-    } else {
-       $('entryPreview').innerText = txts.join(' และ ');
-    }
+    $('entryPreview').innerText = formatOtPreviewText();
   }else if(kind==='use'){
-    var lt=$('leaveType').value;
-    var types = typeof getLeaveTypes === 'function' ? getLeaveTypes() : [];
-    var tConf = types.find(function(x){ return x.id===lt; });
-    
-    var uh=num($('useHours').value)||0;
-    var timeStr = uh + ((tConf && tConf.unit === 'days') ? ' วัน' : ' ชม.');
-    
-    var name = tConf ? tConf.name_th : 'ใช้สิทธิ';
-    var noDiligence = tConf ? !tConf.docks_diligence : false;
-    
-    var txt = name + ' ' + timeStr;
-    if(noDiligence) txt+=' (ไม่หักเบี้ยขยัน)';
-    else txt+=' (หักเบี้ยขยัน)';
-    $('entryPreview').innerText=txt;
+    $('entryPreview').innerText = formatLeavePreviewText();
+  }else if(kind==='both'){
+    $('entryPreview').innerText = formatLeavePreviewText() + '\nOT ' + formatOtPreviewText();
   }
 }
 
@@ -288,7 +289,17 @@ function previewEntry(){
 function saveEntry(){
   var data=getCal(), kind=radVal('entryKind');
   var isNight = $('entryNight').checked;
-  if(kind==='ot'){
+  var leavePayload = null;
+  if(kind==='use' || kind==='both'){
+    var uh=num($('useHours').value);
+    var lt=$('leaveType').value;
+    var banks=getBanks(activeKey);
+    var avail=(lt==='swap')?banks.ot:banks.annual;
+    if(uh<=0){alert('กรอกจำนวนชั่วโมงให้ถูกต้อง');$('useHours').focus();return}
+    if((lt==='swap'||lt==='annual') && uh>avail){alert('วันหยุดสะสมไม่พอ (มีอยู่ '+hours(avail)+' ชม.)');return}
+    leavePayload={leaveType:lt,hours:uh};
+  }
+  if(kind==='ot' || kind==='both'){
     var kpiBonusPct=num(settings(entryPeriod).kpiBonusValue);
     var rate=getHourlyRate(kpiBonusPct,entryPeriod);
     
@@ -331,24 +342,31 @@ function saveEntry(){
       }
     }
     
-    if(totalH<=0 && !isNight){alert('กรอกจำนวนชั่วโมงให้ถูกต้อง หรือเลือกลบรายการนี้');return}
-    
-    if(totalH<=0 && isNight){
-      data[activeKey]={kind:'ot', rates: [], isNight:true};
+    if(kind==='both'){
+      if(totalH<=0){alert('กรอกชั่วโมง OT ให้ถูกต้อง (หรือเลือกโหมด ใช้วันหยุด/ลางาน หากไม่ได้ทำ OT)');return}
+      data[activeKey]={kind:'ot', rates: ratesArr, isNight:isNight, leave:leavePayload};
     } else {
-      data[activeKey]={kind:'ot', rates: ratesArr, isNight:isNight};
+      if(totalH<=0 && !isNight){alert('กรอกจำนวนชั่วโมงให้ถูกต้อง หรือเลือกลบรายการนี้');return}
+      if(totalH<=0 && isNight){
+        data[activeKey]={kind:'ot', rates: [], isNight:true};
+      } else {
+        data[activeKey]={kind:'ot', rates: ratesArr, isNight:isNight};
+      }
     }
   }else{
-    var uh=num($('useHours').value);
-    var lt=$('leaveType').value;
-    var isNight = $('entryNight').checked;
-    var banks=getBanks(activeKey);
-    var avail=(lt==='swap')?banks.ot:banks.annual;
-    if(uh<=0){alert('กรอกจำนวนชั่วโมงให้ถูกต้อง');return}
-    if((lt==='swap'||lt==='annual') && uh>avail){alert('วันหยุดสะสมไม่พอ (มีอยู่ '+hours(avail)+' ชม.)');return}
-    data[activeKey]={kind:'use',leaveType:lt,hours:uh,isNight:isNight};
+    data[activeKey]={kind:'use',leaveType:leavePayload.leaveType,hours:leavePayload.hours,isNight:isNight};
   }
   setCal(data);closeEntry();renderAll();
+}
+
+if($('useHalfDayBtn')){
+  $('useHalfDayBtn').addEventListener('click',function(){
+    var lt=$('leaveType').value;
+    var types=typeof getLeaveTypes==='function'?getLeaveTypes():[];
+    var tConf=types.find(function(x){return x.id===lt;});
+    $('useHours').value=(tConf && tConf.unit==='days')?0.5:4;
+    previewEntry();
+  });
 }
 
 function deleteEntry(){

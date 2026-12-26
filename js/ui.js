@@ -76,6 +76,10 @@ function renderCalendar(){
   while(cur<=currentPeriod.end){
     var k=dateKey(cur), en=data[k], cls='', badge='', hname=holidayName(k, shifts, holidays);
     if(hname)cls+=' holiday';
+    var ltCls={annual:'leave-annual',swap:'leave-swap',personal_paid:'leave-personal',personal_unpaid:'leave-personal',sick:'leave-sick',maternity:'leave-maternity',ordination:'leave-ordination',funeral:'leave-funeral'};
+    var ltLabel={annual:'🏖️พักร้อน',swap:'🔄สลับ',personal_paid:'📋กิจ',personal_unpaid:'📋กิจ(ไม่รับ)',sick:'🤒ป่วย',maternity:'🤰คลอด',ordination:'🙏บวช',funeral:'🕯️ฌาปนกิจ'};
+    var ltShort={annual:'พักร้อน',swap:'สลับ',personal_paid:'กิจ',personal_unpaid:'กิจ',sick:'ป่วย',maternity:'คลอด',ordination:'บวช',funeral:'ศพ'};
+    var comboTitle='';
     if(en&&en.kind==='ot'){
       var ne = normalizeEntry(en);
       var hasLeave = false;
@@ -83,7 +87,14 @@ function renderCalendar(){
       var totalH = 0;
       var badgeParts = [];
       var primaryMult = 1.5;
+      var dayLeave = getEntryLeave(en);
       
+      if(dayLeave){
+        var dlShort = ltShort[dayLeave.leaveType] || 'ลา';
+        var dlBadgeCls = ltCls[dayLeave.leaveType] || 'leave-sick';
+        badgeParts.push('<span class="badge combined-badge '+dlBadgeCls+'" style="display:block">'+dlShort+' '+hours(dayLeave.hours)+'h</span>');
+        comboTitle = (ltLabel[dayLeave.leaveType] || 'ใช้สิทธิ') + ' ' + hours(dayLeave.hours) + ' ชม.';
+      }
       if(ne && ne.rates) {
         ne.rates.forEach(function(r) {
            var h = num(r.hours);
@@ -94,21 +105,19 @@ function renderCalendar(){
               
               var m = num(r.multiplier);
               primaryMult = m;
-              var bCls = (r.payType === 'leave' ? 'leave ' : '') + ((m === 1) ? 'm1' : (m === 3 ? 'm3' : ''));
-              badgeParts.push('<span class="badge '+bCls+'" style="display:block; margin-top:2px; font-size:9px">'+hours(h) + ' ชม.</span>');
+              var bCls = (r.payType === 'leave' ? 'leave ' : '') + ((m === 1) ? 'm1' : (m === 3 ? 'm3' : '')) + (dayLeave ? ' combined-badge' : '');
+              badgeParts.push('<span class="badge '+bCls+'" style="display:block; margin-top:'+(dayLeave?'1px':'2px')+'; font-size:'+(dayLeave?'8px':'9px')+'">'+hours(h) + ' ชม.</span>');
            }
         });
       }
       
-      cls+=' '+(hasLeave && !hasMoney ? 'leave' : 'money');
-      
-      if (totalH > 0) {
+      cls+=' '+(hasLeave && !hasMoney ? 'leave' : 'money')+(dayLeave?' combined':'');
+      if (dayLeave && totalH > 0) comboTitle += ' · OT ' + hours(totalH) + ' ชม.';
+      if (dayLeave || totalH > 0) {
         badge=badgeParts.join('');
       }
     }else if(en&&en.kind==='use'){
       var lt=en.leaveType||'_legacy';
-      var ltCls={annual:'leave-annual',swap:'leave-swap',personal_paid:'leave-personal',personal_unpaid:'leave-personal',sick:'leave-sick',maternity:'leave-maternity',ordination:'leave-ordination',funeral:'leave-funeral'};
-      var ltLabel={annual:'🏖️พักร้อน',swap:'🔄สลับ',personal_paid:'📋กิจ',personal_unpaid:'📋กิจ(ไม่รับ)',sick:'🤒ป่วย',maternity:'🤰คลอด',ordination:'🙏บวช',funeral:'🕯️ฌาปนกิจ'};
       cls+=' use'; badge='<span class="badge '+(ltCls[lt]||'leave-sick')+'">'+(ltLabel[lt]||'ใช้สิทธิ')+' '+hours(en.hours)+'h</span>';
     }else if(en&&en.kind==='leave'){
       /* backward compat: old kind='leave' */
@@ -121,7 +130,7 @@ function renderCalendar(){
     cell.className='cell'+cls+(cur.getDay()===6?' sat':'')+(k===dateKey(today)?' today':'');
     var shift=shifts[k];
     var shiftLabel=shift==='day'?'กะเช้า':shift==='night'?'กะดึก':shift==='off'?'หยุดตามกะ':'';
-    cell.title=[shiftLabel, hname && hname!=='วันหยุดตามกะ'?hname:''].filter(Boolean).join(' · ');
+    cell.title=[shiftLabel, comboTitle, hname && hname!=='วันหยุดตามกะ'?hname:''].filter(Boolean).join(' · ');
     var isStart=(set.startDate&&k===set.startDate);
     var isProbationEndDay=(probationEnd && k===dateKey(probationEnd));
     var shiftIcon=shift==='night'?'🌙':shift==='day'?'☀️':en&&en.isNight?'🌙':'';

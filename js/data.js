@@ -51,6 +51,11 @@ function validateCal(cal){
         if(['money','leave'].indexOf(e.payType)<0)return 'ประเภท OT ของ '+k+' ไม่ถูกต้อง';
         if([1,1.5,3].indexOf(num(e.multiplier))<0)return 'เรท OT ของ '+k+' ไม่ถูกต้อง';
       }
+      if(e.leave !== undefined){
+        if(!e.leave || typeof e.leave !== 'object' || Array.isArray(e.leave))return 'ข้อมูลการลาของ '+k+' ไม่ถูกต้อง';
+        if(!e.leave.leaveType || typeof e.leave.leaveType !== 'string')return 'ประเภทการลาของ '+k+' ไม่ถูกต้อง';
+        if(!Number.isFinite(Number(e.leave.hours)) || num(e.leave.hours)<=0)return 'ชั่วโมงการลาของ '+k+' ไม่ถูกต้อง';
+      }
     }else if(e.kind==='use'){
       if(num(e.hours)<=0)return 'ชั่วโมงใช้วันหยุดของ '+k+' ไม่ถูกต้อง';
     }else if(e.kind==='leave'){

@@ -446,7 +446,24 @@ function normalizeEntry(en) {
   if (en.credit) r.credit = en.credit;
   if (en.kpiBonusPctAtSave !== undefined) r.kpiBonusPctAtSave = en.kpiBonusPctAtSave;
   var result = { kind: 'ot', rates: [r], isNight: !!en.isNight };
+  if (en.leave && num(en.leave.hours) > 0) result.leave = en.leave;
   return result;
+}
+
+/* ── getEntryLeave: ดึงข้อมูลการลาจาก entry (รองรับทั้ง use, legacy leave, และ ot + leave วันเดียวกัน) ── */
+function getEntryLeave(en) {
+  if (!en) return null;
+  if (en.kind === 'use') {
+    var uh = num(en.hours);
+    return uh > 0 ? { leaveType: en.leaveType || '_legacy', hours: uh, isLegacyDays: false } : null;
+  }
+  if (en.kind === 'leave') {
+    return { leaveType: en.leaveType || 'sick', hours: num(en.days) || 1, isLegacyDays: true };
+  }
+  if (en.kind === 'ot' && en.leave && num(en.leave.hours) > 0) {
+    return { leaveType: en.leave.leaveType || 'annual', hours: num(en.leave.hours), isLegacyDays: false };
+  }
+  return null;
 }
 
 /* ── totalOtHours: สรุปชั่วโมง OT รวมจาก entry ──

@@ -113,18 +113,22 @@ function getBanks(excludeKey){
           if(r.payType==='leave') banks.swap = (banks.swap||0) + num(r.credit || r.hours);
         });
       }
-      if(en.kind==='use'){
-        var lt = en.leaveType || '_legacy';
-        var tConf = types.find(function(x){ return x.id===lt; });
-        if(tConf && tConf.has_quota) {
-          banks[lt] -= num(en.hours);
-        } else if (lt === 'annual') {
-          banks.annual = (banks.annual||0) - num(en.hours);
-        } else if (lt === 'swap') {
-          banks.swap = (banks.swap||0) - num(en.hours);
+      var lv = getEntryLeave(en);
+      if(lv){
+        if(lv.isLegacyDays){
+          if(lv.leaveType==='annual') banks.annual = (banks.annual||0) - lv.hours*8;
+        } else {
+          var lt = lv.leaveType;
+          var tConf = types.find(function(x){ return x.id===lt; });
+          if(tConf && tConf.has_quota) {
+            banks[lt] -= lv.hours;
+          } else if (lt === 'annual') {
+            banks.annual = (banks.annual||0) - lv.hours;
+          } else if (lt === 'swap') {
+            banks.swap = (banks.swap||0) - lv.hours;
+          }
         }
       }
-      if(en.kind==='leave' && en.leaveType==='annual') banks.annual = (banks.annual||0) - (num(en.days)||1)*8;
     }
   });
   var res = { _unclamped: Object.assign({}, banks) };
@@ -179,22 +183,24 @@ function periodStats(p,kpiBonusPctOverride,calcMode){
       var foodThreshold = isDayHoliday ? 10 : 2;
       if(dayHours >= foodThreshold) otFoodDays++;
     }
-    if(en.kind==='use'){
-      var lt=en.leaveType||'_legacy';
-      var hrs=num(en.hours);
-      var tConf = leaveTypesConfig.find(function(x){ return x.id===lt; });
-      var isDays = tConf && tConf.unit === 'days';
-      var daysValue = isDays ? hrs : (hrs/8);
-      leaveUse += daysValue;
-      if(shifts[k] === 'off' && lt in calLeave) leaveOnScheduledDaysOff += daysValue;
-      if(lt in calLeave) calLeave[lt] += daysValue;
-    }
-    if(en.kind==='leave'){
-      var ld=num(en.days)||1;
-      var olt=en.leaveType||'sick';
-      if(shifts[k] === 'off' && olt in calLeave) leaveOnScheduledDaysOff += ld;
-      if(olt in calLeave) calLeave[olt]+=ld;
-      leaveUse+=ld;
+    var lv = getEntryLeave(en);
+    if(lv){
+      if(lv.isLegacyDays){
+        var ld=lv.hours;
+        var olt=lv.leaveType;
+        if(shifts[k] === 'off' && olt in calLeave) leaveOnScheduledDaysOff += ld;
+        if(olt in calLeave) calLeave[olt]+=ld;
+        leaveUse+=ld;
+      } else {
+        var lt=lv.leaveType;
+        var hrs=lv.hours;
+        var tConf = leaveTypesConfig.find(function(x){ return x.id===lt; });
+        var isDays = tConf && tConf.unit === 'days';
+        var daysValue = isDays ? hrs : (hrs/8);
+        leaveUse += daysValue;
+        if(shifts[k] === 'off' && lt in calLeave) leaveOnScheduledDaysOff += daysValue;
+        if(lt in calLeave) calLeave[lt] += daysValue;
+      }
     }
   });
 

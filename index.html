@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="css/style.css?v=179">
+<link rel="stylesheet" href="css/style.css?v=180">
 
 </head>
 <body>
@@ -313,7 +313,20 @@
 <div class="group"><div class="choice">
 <label><input type="radio" name="entryKind" value="ot" checked> ทำ OT</label>
 <label><input type="radio" name="entryKind" value="use"> ใช้วันหยุด/ลางาน</label>
+<label><input type="radio" name="entryKind" value="both"> ลา + ทำ OT</label>
 </div></div>
+<div id="useFields" class="hide">
+<div class="group"><label for="leaveType">ประเภท</label>
+<select id="leaveType">
+</select>
+</div>
+<div class="group"><label for="useHours">จำนวน <span id="availableBankLabel" class="hide">(มีสะสม <span id="availableBank">0</span> <span id="availableBankUnit">ชม.</span>)</span></label>
+<div class="use-hours-row">
+<input type="number" id="useHours" step="0.5" min="0.5" inputmode="decimal" placeholder="ชม.">
+<button type="button" class="btn soft half-day-btn" id="useHalfDayBtn">ครึ่งวัน</button>
+</div>
+</div>
+</div>
 <div id="otFields">
 <div id="rateRowsContainer"></div>
 <template id="rateTimeTemplate">
@@ -331,13 +344,6 @@
 </template>
 <button class="btn soft" id="addRateBtn" style="margin-bottom:8px; font-size:12px;">➕ เพิ่มอัตรา (เช่น 1x + 3x)</button>
 <button class="btn soft" id="repeatLastBtn" style="margin-bottom:8px">📋 ซ้ำจากวัน OT ล่าสุด</button>
-</div>
-<div id="useFields" class="hide">
-<div class="group"><label>ประเภท</label>
-<select id="leaveType">
-</select>
-</div>
-<div class="group"><label>จำนวน <span id="availableBankLabel" class="hide">(มีสะสม <span id="availableBank">0</span> <span id="availableBankUnit">ชม.</span>)</span></label><input type="number" id="useHours" step="0.5" min="0.5" inputmode="decimal" placeholder="ชม."></div>
 </div>
 <div class="group" id="nightShiftGroup" style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1)">
 <label class="check"><input type="checkbox" id="entryNight"> 🌙 เข้ากะดึก</label>
@@ -925,15 +931,15 @@
 <!-- Tutorial Overlay -->
 <div class="tut-overlay" id="tutorialOverlay"></div>
 
-<script src="js/utils.js?v=48"></script>
-<script src="js/calc.js?v=52"></script>
-<script src="js/ui.js?v=63"></script>
-<script src="js/settings.js?v=49"></script>
-<script src="js/data.js?v=49"></script>
+<script src="js/utils.js?v=49"></script>
+<script src="js/calc.js?v=53"></script>
+<script src="js/ui.js?v=64"></script>
+<script src="js/settings.js?v=50"></script>
+<script src="js/data.js?v=50"></script>
 <script src="js/cloud.js?v=5"></script>
 <script src="js/tutorial.js?v=45"></script>
 <script src="js/payslip.js?v=1"></script>
-<script src="js/app.js?v=54"></script>
+<script src="js/app.js?v=55"></script>
 <script src="js/docs.js?v=44"></script>
 <script>
 if('serviceWorker' in navigator){
